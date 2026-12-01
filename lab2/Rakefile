@@ -22,4 +22,19 @@ namespace :db do
     require_relative 'config/database'
     puts "PostgreSQL connected: #{DB.get(Sequel.function(:current_database))}"
   end
+
+  desc 'Apply database migrations'
+  task :migrate do
+    require_relative 'config/database'
+    Sequel.extension :migration
+    Sequel::Migrator.run(DB, File.join(__dir__, 'db/migrations'))
+    puts 'Database migrated'
+  end
+
+  desc 'Load example data without replacing existing records'
+  task seed: :migrate do
+    require_relative 'db/seeds'
+    DemoSeeds.load(DB)
+    puts 'Example data loaded'
+  end
 end

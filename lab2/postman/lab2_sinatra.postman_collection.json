@@ -1,0 +1,927 @@
+{
+  "info": {
+    "name": "Лабораторная 2 — Sinatra",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Части 2 и 4. Все приложения используют http://localhost:4567 и запускаются по очереди.\n\nИз lab2 выполнить bundle install. Папка 1: ./run.ps1 classic. Папка 2: Ctrl+C, затем ./run.ps1 modular-rack. Папка 3: запустить PostgreSQL, выполнить bundle exec rake db:create db:migrate db:seed db:check, затем ./run.ps1.\n\nДля главы 4 выбрать папку «3. Sinatra + PostgreSQL — часть 4» и Run folder. Она проверяет примеры из методички на исходных учебных данных. POST создаёт реальную компанию; её ID сохраняется в created_company_id для следующего GET. Повторный запуск POST добавляет ещё одну компанию.\n\nПапки 1 и 2 содержат старые демонстрационные маршруты. Не запускать всю коллекцию сразу: переключение приложений выполняется в терминале через Ctrl+C. Переменная base_url задаёт адрес сервера.",
+    "_postman_id": "1006c10d-b449-4776-8396-807d3a4266d6"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4567",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Классический стиль",
+      "description": "Запуск из lab2: ./run.ps1 classic. Для повторной проверки через Rack: Ctrl+C, затем ./run.ps1 classic-rack. Все четыре запроса должны вернуть HTTP 200.",
+      "item": [
+        {
+          "name": "Корневой маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Hello My Sinatra - Easy and Wide world!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Именованный параметр — Peter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/hello/Peter"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Sinatra приветствует тебя, Peter!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Общий маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/friends"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"I don't know what is the [\\\"friends\\\"]. It's what you typed.\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Namespace api/v1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/friends"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"I don't know what is the [\\\"friends\\\"]. It's what you typed.\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Модульный стиль",
+      "description": "Запуск из lab2: ./run.ps1 modular-rack или ./run.ps1 modular. Сначала остановите предыдущий сервер через Ctrl+C. Redirect проверяет HTTP 302 без автоматического перехода.",
+      "item": [
+        {
+          "name": "Корневой маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Hello My Sinatra - Easy and Wide world!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Именованный параметр — Peter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/hello/Peter"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Sinatra приветствует тебя, Peter!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Общий маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/friends"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"I don't know what is the [\\\"friends\\\"]. It's what you typed.\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Namespace api/v1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/friends"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"I don't know what is the [\\\"friends\\\"]. It's what you typed.\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Redirect — HTTP 302",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/redirect"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Redirect to World\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/hello\\/World$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Цель перенаправления",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/hello/World"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Sinatra приветствует тебя, World!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Параметр sport_id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/players/football"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"football\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Splat и параметр year",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/players/performances/2016"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"[\\\"performances\\\"] 2016\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регулярное выражение — число",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/meta/hello/12345/world"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Hello, 12345!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регулярное выражение — слово",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/meta/hello/world"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Hello, world!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регулярное выражение — суффикс",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/hello/world/1234"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Hello, world!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Две маски splat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/say/12345*/to/09876*"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"12345*09876*\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Путь и расширение",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/download/path/to/file.xml"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"[\\\"path/to/file\\\", \\\"xml\\\"]\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Необязательный формат — без расширения",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Да, работает этот маршрут!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Необязательный формат — JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobs.json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Да, работает этот маршрут!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Необязательный формат — XML",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobs.xml"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Expected response\", function () { pm.expect(pm.response.text()).to.eql(\"Да, работает этот маршрут!\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Sinatra + PostgreSQL — часть 4",
+      "description": "Запуск: bundle exec rake db:create db:migrate db:seed db:check, затем ./run.ps1. Run folder проверяет все конечные точки главы 4. POST сохраняет созданную компанию в базе.",
+      "item": [
+        {
+          "name": "Корневой маршрут API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Root response\", () => pm.expect(pm.response.text()).to.eql(\"Hi! I am api_sinatra_postgres!\\n\\n\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Компании",
+          "item": [
+            {
+              "name": "Все компании",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect([1, 2, 3, 4].every(id => data.some(row => row.id === id))).to.eql(true); pm.expect(Object.keys(data[0]).sort()).to.eql([\"id\", \"location\", \"name\"]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Часть имени — Mo",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies?name=Mo"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Часть локации — lon",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies?location=lon"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([2, 4]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Два фильтра, разделитель ;",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies?name=Mo;location=Ne"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Два фильтра — пустой результат",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies?name=Mo;location=Si"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Несуществующее имя — Q",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/companies?name=Q"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Одна компания — Wirkkle",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/company/2"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data).to.eql({id: 2, name: \"Wirkkle\", location: \"London\", created_at: null, updated_at: null}); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Компания не найдена — 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/company/111"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data).to.eql({message: \"Document Not Found\", status: 404, params_id: \"111\"}); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Вакансии компании по части имени",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/company_jobs?name=Mo"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 4]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Создать компанию — POST",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/api/v1/companies",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Dieter\", \"location\": \"Ubud\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(Number.isInteger(data.id)).to.eql(true); pm.expect(data.name).to.eql(\"Dieter\"); pm.expect(data.location).to.eql(\"Ubud\"); pm.collectionVariables.set(\"created_company_id\", data.id); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Проверить созданную компанию",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/company/{{created_company_id}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"created_company_id\"))); pm.expect(data.name).to.eql(\"Dieter\"); pm.expect(data.location).to.eql(\"Ubud\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Вакансии",
+          "item": [
+            {
+              "name": "Все вакансии",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 2, 3, 4, 5, 6, 7, 8, 11]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Часть места работы — Remo",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs?place=Remo"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 3, 5, 8]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Часть названия — React",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs?name=React"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 2, 3, 4]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Название и место работы",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs?name=React&place=Remote"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 3]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Пустой company — все вакансии",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs?company="
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 2, 3, 4, 5, 6, 7, 8, 11]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Вакансии компании — MoGo",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/jobs_company/MoGo"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 4]); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Вакансия 11",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/job/11"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data).to.eql({id: 11, name: \"'C++'\", company_id: 2, place: \"Contract\", created_at: null, updated_at: null}); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Вакансия не найдена — 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/job/111"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data).to.eql({message: \"Document Not Found\", status: 404, params_id: \"111\"}); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Вакансии с префиксом api/v1",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/jobs"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 2, 3, 4, 5, 6, 7, 8, 11]); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Отклики",
+          "item": [
+            {
+              "name": "Прочитанные отклики",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/applies_read"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([1, 3, 6]); pm.expect(data.every(row => row.read === true)).to.eql(true); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Непрочитанные отклики",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base_url}}/api/v1/applies_unread"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.map(row => row.id)).to.eql([2, 4, 5]); pm.expect(data.every(row => row.read === false)).to.eql(true); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

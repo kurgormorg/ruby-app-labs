@@ -39,3 +39,42 @@ GET http://localhost:4567/jobs.json
 
 ### Формат XML
 GET http://localhost:4567/jobs.xml
+
+### Часть 4: ./run.ps1 (основное API)
+GET http://localhost:4567/api/v1/companies
+
+### Два фильтра с разделителем из методички
+GET http://localhost:4567/api/v1/companies?name=Mo;location=Ne
+
+### Нет совпадений
+GET http://localhost:4567/api/v1/companies?name=Mo;location=Si
+
+### Одна компания
+GET http://localhost:4567/api/v1/company/2
+
+### Вакансии компании по части имени
+GET http://localhost:4567/api/v1/company_jobs?name=Mo
+
+### Создать компанию
+POST http://localhost:4567/api/v1/companies
+Content-Type: application/json
+
+{"name":"Dieter","location":"Ubud"}
+
+### Прочитанные отклики
+GET http://localhost:4567/api/v1/applies_read
+
+### Непрочитанные отклики
+GET http://localhost:4567/api/v1/applies_unread
+
+### Фильтры вакансий
+GET http://localhost:4567/jobs?name=React&place=Remote
+
+### Вакансии компании с точным именем
+GET http://localhost:4567/jobs_company/MoGo
+
+### Одна вакансия
+GET http://localhost:4567/job/11
+
+### Ошибка 404
+GET http://localhost:4567/job/111
