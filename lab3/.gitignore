@@ -1,0 +1,12 @@
+/.local-postgres/
+/log/*
+!/log/.keep
+/tmp/
+**/.bundle/
+**/.env
+**/config/master.key
+**/log/*
+!**/log/.keep
+**/tmp/*
+!**/tmp/.keep
+**/.idea/

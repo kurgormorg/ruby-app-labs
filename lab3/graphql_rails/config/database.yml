@@ -1,0 +1,17 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch('PGHOST', '127.0.0.1') %>
+  port: <%= ENV.fetch('PGPORT', 5435) %>
+  username: <%= ENV.fetch('PGUSER', 'sinatra_admin') %>
+  password: <%= ENV.fetch('PGPASSWORD', 'password') %>
+  pool: <%= ENV.fetch('RAILS_MAX_THREADS', 5) %>
+development:
+  <<: *default
+  database: lab3_graphql_development
+test:
+  <<: *default
+  database: lab3_graphql_test
+production:
+  <<: *default
+  database: lab3_graphql_production

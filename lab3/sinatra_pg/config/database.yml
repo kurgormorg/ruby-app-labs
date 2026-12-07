@@ -1,0 +1,18 @@
+default: &default
+  adapter: postgres
+  host: <%= ENV.fetch('PGHOST', '127.0.0.1') %>
+  port: <%= ENV.fetch('PGPORT', 5435) %>
+  user: <%= ENV.fetch('PGUSER', 'sinatra_admin') %>
+  password: <%= ENV.fetch('PGPASSWORD', 'password') %>
+  encoding: UTF8
+  max_connections: 5
+
+development:
+  <<: *default
+  database: sinatra_seq_dev
+test:
+  <<: *default
+  database: sinatra_seq_test
+production:
+  <<: *default
+  database: sinatra_seq_prod

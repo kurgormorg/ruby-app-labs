@@ -1,0 +1,478 @@
+{
+  "info": {
+    "_postman_id": "c2f87095-0952-49a3-9bea-b627e4351032",
+    "name": "Лабораторная 3 — Sequel и GraphQL",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Из lab3 выполнить ./setup.ps1. В отдельных терминалах: sinatra_pg/./run.ps1 (порт 4568) и graphql_rails/./run.ps1 (порт 3001). Обе папки можно запускать последовательно всей коллекцией. Две мутации создают реальные записи; ID нового курорта сохраняется в new_resort_id. Ошибки GraphQL обычно возвращаются с HTTP 200 и массивом errors."
+  },
+  "variable": [
+    {
+      "key": "sinatra_url",
+      "value": "http://localhost:4568",
+      "type": "string"
+    },
+    {
+      "key": "rails_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Часть 3 — Sinatra + Sequel",
+      "item": [
+        {
+          "name": "GET companies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{sinatra_url}}/api/v1/companies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.length).to.eql(4); pm.expect(data[0].id).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{sinatra_url}}/api/v1/jobs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.length).to.eql(7); pm.expect(data[0].id).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET geeks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{sinatra_url}}/api/v1/geeks"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.length).to.eql(4); pm.expect(data[0].id).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET applies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{sinatra_url}}/api/v1/applies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.length).to.eql(4); pm.expect(data[0].id).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Часть 5 — Rails + GraphQL",
+      "item": [
+        {
+          "name": "REST: resorts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{rails_url}}/resorts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.some(r => r.name === \"Bahia Blanca Resorts\")).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "REST: apartment 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{rails_url}}/apartments/2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.room_type).to.eql(\"Deluxe 2 bedrooms\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL GET: testField",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{rails_url}}/graphql?query=%7BtestField%7D"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.data.testField).to.eql(\"Hello World!\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: one resort and variables",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"query($id: ID!) { resort(id: $id) { id name email } }\", \"variables\": {\"id\": \"2\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.resort.name).to.eql(\"Holiday Club Katinkulta\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: nested apartments and aliases",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ resorts: allResorts { id name email description apts: apartments { id roomType resortId description } } }\", \"variables\": {}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.resorts[0].apts.length).to.eql(2); pm.expect(data.data.resorts[1].apts.length).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: size arguments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ allResorts(size: 1) { id apartments(size: 1) { id } } }\", \"variables\": {}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.allResorts.length).to.eql(1); pm.expect(data.data.allResorts[0].apartments.length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: all apartments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ allApartments { id roomType resortId } }\", \"variables\": {}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.allApartments.length >= 5).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: one apartment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ apartment(id: 2) { roomType description resortId } }\", \"variables\": {}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.apartment.roomType).to.eql(\"Deluxe 2 bedrooms\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutation: create Hannila",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"mutation { newResort: createResort(name: \\\"Hannila\\\", email: \\\"anna@mail.ru\\\") { id name email description apartments { id } } }\", \"variables\": {}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); const resort = data.data.newResort; pm.expect(resort.name).to.eql(\"Hannila\"); pm.expect(resort.apartments).to.eql([]); pm.collectionVariables.set(\"new_resort_id\", resort.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutation: add apartment to Hannila",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"mutation($resortId: ID!) { newApartment: createApartment(resortId: $resortId, roomType: \\\"Single Room\\\", description: \\\"A very alone\\\") { id roomType resortId description } }\", \"variables\": {\"resortId\": \"{{new_resort_id}}\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.newApartment.resortId).to.eql(pm.collectionVariables.get(\"new_resort_id\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check created association",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"query($id: ID!) { resort(id: $id) { name apartments { roomType description } } }\", \"variables\": {\"id\": \"{{new_resort_id}}\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors || []).to.eql([]); pm.expect(data.data.resort.apartments).to.eql([{roomType: \"Single Room\", description: \"A very alone\"}]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL: Not found error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{rails_url}}/graphql",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"{ resort(id: 0) { id } }\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected response\", () => { const data = pm.response.json(); pm.expect(data.errors[0].message).to.eql(\"Not found\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

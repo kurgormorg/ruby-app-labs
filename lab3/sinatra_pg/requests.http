@@ -1,0 +1,11 @@
+### Companies
+GET http://localhost:4568/api/v1/companies
+
+### Jobs
+GET http://localhost:4568/api/v1/jobs
+
+### Geeks
+GET http://localhost:4568/api/v1/geeks
+
+### Applies
+GET http://localhost:4568/api/v1/applies

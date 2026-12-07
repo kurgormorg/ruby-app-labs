@@ -1,0 +1,17 @@
+### REST
+GET http://localhost:3001/resorts
+
+### Test query, GET
+GET http://localhost:3001/graphql?query={testField}
+
+### Nested GraphQL query, POST
+POST http://localhost:3001/graphql
+Content-Type: application/json
+
+{"query":"{ resorts: allResorts { id name email apts: apartments { id roomType resortId } } }"}
+
+### Create a resort
+POST http://localhost:3001/graphql
+Content-Type: application/json
+
+{"query":"mutation { createResort(name: \"Hannila\", email: \"anna@mail.ru\") { id name email } }"}

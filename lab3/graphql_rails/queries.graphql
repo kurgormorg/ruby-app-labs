@@ -1,0 +1,43 @@
+# Test query
+{ testField }
+
+# Resorts and their apartments; aliases as in the handout
+{
+  resorts: allResorts(size: 15) {
+    id
+    name
+    email
+    description
+    apts: apartments(size: 15) {
+      id
+      roomType
+      resortId
+      description
+    }
+  }
+}
+
+# One resort and one apartment
+{ resort(id: 2) { name email apartments { roomType } } }
+{ apartment(id: 2) { roomType description resortId } }
+{ allApartments(size: 15) { id roomType resortId } }
+
+# Create a third resort
+mutation {
+  newResort: createResort(name: "Hannila", email: "anna@mail.ru") {
+    id
+    name
+    email
+    apartments { id }
+  }
+}
+
+# Replace 3 with the resort ID returned by the previous mutation
+mutation {
+  newApartment: createApartment(resortId: 3, roomType: "Single Room", description: "A very alone") {
+    id
+    roomType
+    resortId
+    description
+  }
+}
